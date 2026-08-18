@@ -1,0 +1,42 @@
+const TOKEN_KEY = 'admin_token'
+
+export function saveToken(token) {
+  localStorage.setItem(TOKEN_KEY, token)
+}
+
+export function getToken() {
+  return localStorage.getItem(TOKEN_KEY)
+}
+
+export function clearToken() {
+  localStorage.removeItem(TOKEN_KEY)
+}
+
+function base64UrlDecode(segment) {
+  const padded = segment
+    .replace(/-/g, '+')
+    .replace(/_/g, '/')
+    .padEnd(segment.length + ((4 - (segment.length % 4)) % 4), '=')
+  return atob(padded)
+}
+
+// Checks structure and expiration only — the backend remains the source of
+// truth for signature validity and authorization on every real request.
+export function isTokenValid(token) {
+  if (!token || typeof token !== 'string') return false
+
+  const parts = token.split('.')
+  if (parts.length !== 3) return false
+
+  try {
+    const payload = JSON.parse(base64UrlDecode(parts[1]))
+    if (typeof payload.exp !== 'number') return false
+    return payload.exp * 1000 > Date.now()
+  } catch {
+    return false
+  }
+}
+
+export function isAuthenticated() {
+  return isTokenValid(getToken())
+}
