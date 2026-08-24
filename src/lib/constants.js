@@ -17,6 +17,7 @@ export const PANCHAYATS = [
   'ಪಲಿಮಾರು',
   'ಕಟಪಾಡಿ',
   'ಬಡ',
+  'ಕಾಪು ಪುರಸಭೆ',
 ]
 
 export const ISSUE_TYPES = [
