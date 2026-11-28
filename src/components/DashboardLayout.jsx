@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { clearToken } from '../lib/auth.js'
+import { clearToken, getAdminEmail } from '../lib/auth.js'
 import './DashboardLayout.css'
 
 const navItems = [
@@ -9,6 +9,7 @@ const navItems = [
 
 function DashboardLayout() {
   const navigate = useNavigate()
+  const adminEmail = getAdminEmail()
 
   const handleLogout = () => {
     clearToken()
@@ -43,7 +44,7 @@ function DashboardLayout() {
         <header className="admin-header">
           <div />
           <div className="admin-header-user">
-            <span>Admin</span>
+            <span>{adminEmail || 'Admin'}</span>
             <button type="button" className="admin-logout-btn" onClick={handleLogout}>
               Log out
             </button>

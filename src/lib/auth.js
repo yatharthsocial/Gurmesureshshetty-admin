@@ -20,23 +20,33 @@ function base64UrlDecode(segment) {
   return atob(padded)
 }
 
-// Checks structure and expiration only — the backend remains the source of
-// truth for signature validity and authorization on every real request.
-export function isTokenValid(token) {
-  if (!token || typeof token !== 'string') return false
+// Returns the decoded payload, or null if the token is missing/malformed.
+// Structure and expiration are checked by callers — the backend remains the
+// source of truth for signature validity and authorization on every real request.
+function decodeTokenPayload(token) {
+  if (!token || typeof token !== 'string') return null
 
   const parts = token.split('.')
-  if (parts.length !== 3) return false
+  if (parts.length !== 3) return null
 
   try {
-    const payload = JSON.parse(base64UrlDecode(parts[1]))
-    if (typeof payload.exp !== 'number') return false
-    return payload.exp * 1000 > Date.now()
+    return JSON.parse(base64UrlDecode(parts[1]))
   } catch {
-    return false
+    return null
   }
+}
+
+export function isTokenValid(token) {
+  const payload = decodeTokenPayload(token)
+  if (!payload || typeof payload.exp !== 'number') return false
+  return payload.exp * 1000 > Date.now()
 }
 
 export function isAuthenticated() {
   return isTokenValid(getToken())
+}
+
+export function getAdminEmail() {
+  const payload = decodeTokenPayload(getToken())
+  return typeof payload?.email === 'string' ? payload.email : null
 }
